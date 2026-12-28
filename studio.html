@@ -1,0 +1,2438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0A0A0C" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Brightify 9:16 Reel Studio</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230A0A0C'/%3E%3Cpolygon points='32,6 58,32 32,58 6,32' fill='none' stroke='%23D4AF37' stroke-width='4'/%3E%3Cpolygon points='27,23 42,32 27,41' fill='%23F0D264'/%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #0A0A0C;
+      --surface: #131317;
+      --elev: #1C1C22;
+      --border: rgba(212, 175, 55, 0.22);
+      --border-strong: rgba(212, 175, 55, 0.5);
+      --gold: #D4AF37;
+      --gold-light: #F0D264;
+      --gold-grad: linear-gradient(135deg, #F0D264 0%, #D4AF37 55%, #B8901E 100%);
+      --text: #F5F2EB;
+      --silver: #C8CCD0;
+      --muted: #9A9AA6;
+      --emerald: #10B981;
+      --danger: #EF4444;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    .font-brand {
+      font-family: 'Cinzel', Georgia, serif;
+      letter-spacing: 0.09em;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Top App Bar */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(10, 10, 12, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-row {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .app-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .app-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .app-sub {
+      font-size: 10.5px;
+      color: var(--gold-light);
+      letter-spacing: 0.04em;
+    }
+
+    .fmt-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #34D399;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* Main Layout */
+    .shell {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 12px 14px 48px;
+    }
+
+    /* Preview Stage */
+    .stage-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .canvas-shell {
+      position: relative;
+      width: 100%;
+      max-width: 245px;
+      aspect-ratio: 9 / 16;
+      margin: 0 auto 10px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #050507;
+      border: 1.5px solid var(--border-strong);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+    }
+
+    #preview-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .rec-pill {
+      display: none;
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 5;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(239, 68, 68, 0.92);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+    }
+
+    .rec-pill.is-active { display: inline-flex; }
+
+    .rec-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #fff;
+      animation: blink 1s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+
+    /* Player Controls */
+    .player-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .icon-btn {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--elev);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .icon-btn.is-gold {
+      background: var(--gold-grad);
+      color: #0A0A0C;
+      border-color: transparent;
+    }
+
+    .icon-btn.is-on {
+      border-color: var(--gold);
+      color: var(--gold-light);
+      background: rgba(212, 175, 55, 0.14);
+    }
+
+    .scrubber-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--gold);
+      height: 5px;
+      cursor: pointer;
+    }
+
+    /* Navigation Tabs */
+    .tabs-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 5px;
+      margin-bottom: 12px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 9px 4px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .tab-btn.is-active {
+      background: var(--gold-grad);
+      color: #0A0A0C;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.is-active { display: block; }
+
+    /* Cards & Form Controls */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .mode-btn {
+      text-align: left;
+      padding: 11px 10px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(255, 255, 255, 0.1);
+      background: var(--elev);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .mode-btn.is-active {
+      border-color: var(--gold);
+      background: rgba(212, 175, 55, 0.12);
+    }
+
+    .mode-btn strong {
+      display: block;
+      font-size: 12.5px;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .mode-btn span {
+      display: block;
+      font-size: 10.5px;
+      color: var(--muted);
+      line-height: 1.3;
+    }
+
+    .field { margin-bottom: 11px; }
+    .field:last-child { margin-bottom: 0; }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--silver);
+      margin-bottom: 5px;
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      background: var(--elev);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      color: var(--text);
+      outline: none;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--gold);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: var(--elev);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .toggle-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--gold);
+    }
+
+    /* Upload Zones */
+    .upload-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .upload-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 13px 10px;
+      border-radius: 12px;
+      border: 1.5px dashed var(--border-strong);
+      background: rgba(212, 175, 55, 0.06);
+      color: var(--gold-light);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .upload-btn small {
+      font-size: 10.5px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .hidden-input { display: none; }
+
+    /* Media List */
+    .media-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .media-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--elev);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 12px;
+      padding: 8px;
+    }
+
+    .media-thumb {
+      width: 46px;
+      height: 46px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: #000;
+      flex-shrink: 0;
+    }
+
+    .media-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .media-name {
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 4px;
+    }
+
+    .media-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .mini-chip {
+      padding: 4px 8px;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: var(--surface);
+      color: var(--silver);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mini-chip.is-gold {
+      border-color: var(--gold);
+      color: var(--gold-light);
+      background: rgba(212, 175, 55, 0.14);
+    }
+
+    .mini-chip.is-danger {
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #FCA5A5;
+    }
+
+    /* Theme Chips */
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .theme-btn {
+      padding: 10px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      background: var(--elev);
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .theme-btn.is-active {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 1px var(--gold);
+    }
+
+    .theme-swatches {
+      display: flex;
+      gap: 5px;
+      margin-bottom: 6px;
+    }
+
+    .swatch {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    /* Export Buttons & Progress */
+    .primary-btn {
+      width: 100%;
+      border: none;
+      border-radius: 13px;
+      padding: 14px 16px;
+      background: var(--gold-grad);
+      color: #0A0A0C;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(212, 175, 55, 0.22);
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .secondary-btn {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 11px 14px;
+      background: var(--elev);
+      color: var(--gold-light);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .danger-btn {
+      width: 100%;
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      border-radius: 12px;
+      padding: 11px 14px;
+      background: rgba(239, 68, 68, 0.14);
+      color: #FCA5A5;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .progress-wrap {
+      display: none;
+      margin-top: 12px;
+    }
+
+    .progress-wrap.is-visible { display: block; }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--elev);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin-bottom: 6px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--gold-grad);
+      transition: width 0.12s linear;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--silver);
+    }
+
+    .export-ready {
+      display: none;
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+
+    .export-ready.is-visible { display: block; }
+
+    .preset-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: var(--elev);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      margin-top: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(16px);
+      z-index: 9999;
+      background: #18171C;
+      border: 1px solid var(--gold);
+      color: var(--gold-light);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.7);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="header-row">
+      <div class="app-title-wrap">
+        <svg width="28" height="28" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <polygon points="32,4 60,32 32,60 4,32" stroke="#D4AF37" stroke-width="3.4" fill="rgba(212,175,55,0.1)" />
+          <polygon points="27,22 43,32 27,42" fill="#F0D264" />
+        </svg>
+        <div>
+          <div class="app-title font-brand">BRIGHTIFY STUDIO</div>
+          <div class="app-sub">9:16 Batch Reel Maker · ₹0 Offline</div>
+        </div>
+      </div>
+      <span id="format-badge" class="fmt-badge">Checking...</span>
+    </div>
+  </header>
+
+  <main class="shell">
+
+    <!-- 9:16 Live Preview Stage -->
+    <section class="stage-card" aria-label="9:16 Video Preview">
+      <div class="canvas-shell">
+        <div id="rec-pill" class="rec-pill"><span class="rec-dot"></span>REC</div>
+        <canvas id="preview-canvas" width="720" height="1280"></canvas>
+      </div>
+
+      <div class="player-controls">
+        <button type="button" id="play-btn" class="icon-btn is-gold" style="flex:1;">▶ Play</button>
+        <button type="button" id="restart-btn" class="icon-btn">↺</button>
+        <button type="button" id="safezone-btn" class="icon-btn">Safe Zone</button>
+      </div>
+
+      <div class="scrubber-row tabular">
+        <span id="time-now">0.0s</span>
+        <input type="range" id="scrubber" min="0" max="1000" value="0" />
+        <span id="time-total">9.0s</span>
+      </div>
+    </section>
+
+    <!-- 4-Tab Mobile Workspace -->
+    <nav class="tabs-bar" role="tablist">
+      <button type="button" class="tab-btn is-active" data-tab="tab-text">1. Script</button>
+      <button type="button" class="tab-btn" data-tab="tab-media">2. Media</button>
+      <button type="button" class="tab-btn" data-tab="tab-style">3. Style</button>
+      <button type="button" class="tab-btn" data-tab="tab-export">4. Export</button>
+    </nav>
+
+    <!-- TAB 1: MODE, 7-DAY HOOKS & TEXT -->
+    <section id="tab-text" class="tab-panel is-active">
+      <div class="card">
+        <div class="card-title">
+          <span>1-Tap 7-Day UAE Templates</span>
+          <span style="font-size:10px;color:#34D399;">ORAL IRRIGATOR</span>
+        </div>
+        <div class="field">
+          <select id="day-template-select" class="select">
+            <option value="">-- Load 7-Day Brightify UAE Hook --</option>
+            <option value="day1">Day 1: Plaque Shock (40% Left Behind)</option>
+            <option value="day2">Day 2: Karak &amp; Coffee Stains Angle</option>
+            <option value="day3">Day 3: Stop Paying 300+ AED Dentist</option>
+            <option value="day4">Day 4: Braces &amp; Sensitive Gums (Soft Mode)</option>
+            <option value="day5">Day 5: 60-Sec UAE Morning Upgrade</option>
+            <option value="day6">Day 6: 2-Pack Family Deal (169 AED)</option>
+            <option value="day7">Day 7: Zero-Risk Cash on Delivery Trust</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Select Project Workflow Mode</div>
+        <div class="mode-grid">
+          <button type="button" class="mode-btn is-active" data-mode="cod">
+            <strong>A · UAE COD Store</strong>
+            <span>Price pill + Bilingual COD bar</span>
+          </button>
+          <button type="button" class="mode-btn" data-mode="digital">
+            <strong>B · Gumroad / Audio</strong>
+            <span>Framed card + Live waveform</span>
+          </button>
+          <button type="button" class="mode-btn" data-mode="viral">
+            <strong>C · Viral Faceless</strong>
+            <span>Fast pacing + Retention bar</span>
+          </button>
+          <button type="button" class="mode-btn" data-mode="affiliate">
+            <strong>D · Affiliate Review</strong>
+            <span>Lower-third bullets + Badge</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Reel Text &amp; Overlays</div>
+
+        <div class="row-2" style="margin-bottom:11px;">
+          <div class="field" style="margin-bottom:0;">
+            <label for="inp-brand">Brand Header</label>
+            <input type="text" id="inp-brand" class="input" value="BRIGHTIFY" />
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="inp-pill">Top Offer / Badge Pill</label>
+            <input type="text" id="inp-pill" class="input" value="99 AED • FREE UAE DELIVERY" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="inp-hook">Opening Hook (First 30%)</label>
+          <textarea id="inp-hook" class="textarea" rows="2">Brushing still leaves 40% plaque behind...</textarea>
+        </div>
+
+        <div class="field">
+          <label for="inp-mid">Middle Benefit / Story Line (30%–75%)</label>
+          <textarea id="inp-mid" class="textarea" rows="2">1600 Pulses/Min • 3 Modes • 4 Jet Nozzles • USB-C</textarea>
+        </div>
+
+        <div class="field">
+          <label for="inp-cta">Ending CTA Pill (Final 25%)</label>
+          <input type="text" id="inp-cta" class="input" value='Comment "CLEAN" for UAE COD Link ↓' />
+        </div>
+
+        <div id="mode-cod-extra">
+          <label class="toggle-row">
+            <span>Show Arabic + English COD Trust Bar</span>
+            <input type="checkbox" id="chk-bilingual" checked />
+          </label>
+          <div class="field">
+            <label for="inp-ar-bar">Bilingual Bottom Strip Text</label>
+            <input type="text" id="inp-ar-bar" class="input" value="Cash on Delivery  |  الدفع عند الاستلام" />
+          </div>
+        </div>
+
+        <div id="mode-affiliate-extra" style="display:none;">
+          <div class="field">
+            <label for="inp-bullets">Affiliate 3 Bullet Points (one per line)</label>
+            <textarea id="inp-bullets" class="textarea" rows="3">Fast setup in 5 minutes
+Works on mobile + laptop
+Free trial link in bio</textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MEDIA & AUDIO -->
+    <section id="tab-media" class="tab-panel">
+      <div class="card">
+        <div class="card-title">
+          <span>Visuals (1–6 Photos OR 1 Video)</span>
+          <span id="media-count" style="color:var(--muted);font-weight:600;">Demo Active</span>
+        </div>
+
+        <div class="upload-row">
+          <label class="upload-btn" for="photo-upload">
+            <span>+ Add Photos (1–6)</span>
+            <small>JPG / PNG / WebP</small>
+          </label>
+          <input type="file" id="photo-upload" class="hidden-input" accept="image/*" multiple />
+
+          <label class="upload-btn" for="video-upload">
+            <span>+ Add Video Clip</span>
+            <small>MP4 / WebM (1 clip)</small>
+          </label>
+          <input type="file" id="video-upload" class="hidden-input" accept="video/*" />
+        </div>
+
+        <div id="video-sound-wrap" style="display:none;">
+          <label class="toggle-row">
+            <span>Keep Original Video Audio</span>
+            <input type="checkbox" id="chk-video-audio" />
+          </label>
+        </div>
+
+        <div id="media-list" class="media-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Voiceover / Background Audio</span>
+          <span id="audio-status" style="color:var(--muted);font-weight:600;">None</span>
+        </div>
+
+        <label class="upload-btn" for="audio-upload" style="margin-bottom:10px;">
+          <span>+ Upload NotebookLM / MP3 / WAV Audio</span>
+          <small>Auto-mixed with 0.5s smooth fade-out + Live Waveform</small>
+        </label>
+        <input type="file" id="audio-upload" class="hidden-input" accept="audio/*" />
+
+        <div id="audio-controls" style="display:none;">
+          <div class="field">
+            <label>Audio Volume: <span id="vol-val">90%</span></label>
+            <input type="range" id="audio-vol" min="0" max="100" value="90" style="width:100%;" />
+          </div>
+          <button type="button" id="remove-audio-btn" class="mini-chip is-danger">Remove Audio Track</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: STYLE, MOTION & TIMING -->
+    <section id="tab-style" class="tab-panel">
+      <div class="card">
+        <div class="card-title">Visual Theme</div>
+        <div class="theme-grid">
+          <button type="button" class="theme-btn is-active" data-theme="obsidian">
+            <div class="theme-swatches">
+              <span class="swatch" style="background:#0A0A0C;"></span>
+              <span class="swatch" style="background:#D4AF37;"></span>
+              <span class="swatch" style="background:#F5F2EB;"></span>
+            </div>
+            <strong style="font-size:12px;">Obsidian &amp; Gold</strong>
+          </button>
+          <button type="button" class="theme-btn" data-theme="minimal">
+            <div class="theme-swatches">
+              <span class="swatch" style="background:#F8FAFC;"></span>
+              <span class="swatch" style="background:#111827;"></span>
+              <span class="swatch" style="background:#10B981;"></span>
+            </div>
+            <strong style="font-size:12px;">Clean Minimal</strong>
+          </button>
+          <button type="button" class="theme-btn" data-theme="midnight">
+            <div class="theme-swatches">
+              <span class="swatch" style="background:#070B19;"></span>
+              <span class="swatch" style="background:#38BDF8;"></span>
+              <span class="swatch" style="background:#FFFFFF;"></span>
+            </div>
+            <strong style="font-size:12px;">Midnight Contrast</strong>
+          </button>
+          <button type="button" class="theme-btn" data-theme="viral">
+            <div class="theme-swatches">
+              <span class="swatch" style="background:#000000;"></span>
+              <span class="swatch" style="background:#FACC15;"></span>
+              <span class="swatch" style="background:#FFFFFF;"></span>
+            </div>
+            <strong style="font-size:12px;">Viral Bold Yellow</strong>
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Motion, Transitions &amp; Pacing</div>
+        <div class="field">
+          <label>Slide Duration (Photos): <strong id="dur-val" style="color:var(--gold-light);">2.5s</strong> per slide</label>
+          <input type="range" id="slide-dur" min="1.5" max="4.0" step="0.1" value="2.5" style="width:100%;" />
+        </div>
+
+        <div class="row-2" style="margin-bottom:10px;">
+          <div class="field" style="margin-bottom:0;">
+            <label for="sel-transition">Transition Style</label>
+            <select id="sel-transition" class="select">
+              <option value="fade">Smooth Fade</option>
+              <option value="flash">White Flash</option>
+              <option value="cut">Snappy Cut</option>
+            </select>
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="sel-motion">Photo Animation</label>
+            <select id="sel-motion" class="select">
+              <option value="kenburns">Ken Burns Auto</option>
+              <option value="zoomin">Slow Zoom In</option>
+              <option value="pan">Smooth Pan</option>
+              <option value="static">Static Clean</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="toggle-row">
+          <span>Subtle Gold Shimmer Sweep</span>
+          <input type="checkbox" id="chk-shimmer" checked />
+        </label>
+      </div>
+    </section>
+
+    <!-- TAB 4: EXPORT & PRESETS -->
+    <section id="tab-export" class="tab-panel">
+      <div class="card">
+        <div class="card-title">
+          <span>Render &amp; Export 9:16 Video</span>
+          <span id="export-meta" class="tabular" style="color:var(--muted);font-weight:600;">720×1280 · 30fps</span>
+        </div>
+
+        <div class="field">
+          <label for="sel-res">Output Resolution</label>
+          <select id="sel-res" class="select">
+            <option value="720">720 × 1280 (Fast Android Export — Recommended)</option>
+            <option value="1080">1080 × 1920 (Full HD — Slower on Older Phones)</option>
+          </select>
+        </div>
+
+        <button type="button" id="export-btn" class="primary-btn">EXPORT 9:16 VIDEO NOW</button>
+
+        <div id="progress-wrap" class="progress-wrap">
+          <div class="progress-bar-bg">
+            <div id="progress-fill" class="progress-bar-fill"></div>
+          </div>
+          <div class="progress-label tabular">
+            <span id="progress-status">Recording real-time... keep screen awake</span>
+            <span id="progress-pct">0%</span>
+          </div>
+          <button type="button" id="cancel-export-btn" class="danger-btn">Cancel Export</button>
+        </div>
+
+        <div id="export-ready" class="export-ready">
+          <div style="font-weight:800;color:#34D399;margin-bottom:4px;">✓ Video Ready!</div>
+          <div id="export-file-info" style="font-size:12px;color:var(--silver);margin-bottom:10px;"></div>
+          <button type="button" id="download-btn" class="primary-btn">DOWNLOAD VIDEO FILE</button>
+          <button type="button" id="share-btn" class="secondary-btn">SHARE TO INSTAGRAM / SNAPCHAT / CAPCUT</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Saved Custom Presets (LocalStorage)</div>
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="preset-name" class="input" placeholder="e.g., Gumroad 2027 Reset" />
+          <button type="button" id="save-preset-btn" class="icon-btn is-gold">Save</button>
+        </div>
+        <div id="presets-list"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite">Done!</div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // =======================================================================
+      // 1. PRELOADED 7-DAY BRIGHTIFY UAE TEMPLATES
+      // =======================================================================
+      const DAY_TEMPLATES = {
+        day1: {
+          mode: "cod",
+          theme: "obsidian",
+          brand: "BRIGHTIFY",
+          pill: "99 AED • FREE UAE DELIVERY",
+          hook: "Brushing still leaves 40% plaque behind...",
+          mid: "1600 Pulses/Min flushes what your toothbrush misses",
+          cta: 'Comment "CLEAN" for UAE COD Link ↓',
+          bilingual: true,
+          arBar: "Cash on Delivery  |  الدفع عند الاستلام"
+        },
+        day2: {
+          mode: "cod",
+          theme: "obsidian",
+          brand: "BRIGHTIFY",
+          pill: "99 AED • 1–2 DAY UAE SHIPPING",
+          hook: "Drink Karak or Coffee daily in Dubai?",
+          mid: "Deep-clean stains & fresh breath in 60 seconds • 3 Modes",
+          cta: 'Comment "CLEAN" — Pay Cash at Doorstep ↓',
+          bilingual: true,
+          arBar: "Cash on Delivery  |  الدفع عند الاستلام"
+        },
+        day3: {
+          mode: "cod",
+          theme: "obsidian",
+          brand: "BRIGHTIFY",
+          pill: "ONE-TIME 99 AED • NO CARD NEEDED",
+          hook: "Stop paying 300+ AED every dentist visit...",
+          mid: "4 Jet Nozzles • USB-C Rechargeable • IPX7 Waterproof",
+          cta: 'Comment "CLEAN" for Free UAE Delivery ↓',
+          bilingual: true,
+          arBar: "Cash on Delivery  |  الدفع عند الاستلام"
+        },
+        day4: {
+          mode: "cod",
+          theme: "obsidian",
+          brand: "BRIGHTIFY",
+          pill: "SOFT • NORMAL • PULSE MODES",
+          hook: "Braces or sensitive gums? Stop string flossing.",
+          mid: "Gentle Soft Mode cleans around brackets without bleeding",
+          cta: 'Comment "CLEAN" — 7-Day Free Replacement ↓',
+          bilingual: true,
+          arBar: "Cash on Delivery  |  الدفع عند الاستلام"
+        },
+        day5: {
+          mode: "cod",
+          theme: "obsidian",
+          brand: "BRIGHTIFY",
+          pill: "UAE MORNING UPGRADE • 99 AED",
+          hook: "My 60-second morning upgrade in the UAE",
+          mid: "Sleek Matte Black • 2-Week Battery • 4 Precision Nozzles",
+          cta: 'Comment "CLEAN" to Order via COD ↓',
+          bilingual: true,
+          arBar: "Cash on Delivery  |  الدفع عند الاستلام"
+        },
+        day6: {
+          mode: "cod",
+          theme: "obsidian",
+          brand: "BRIGHTIFY",
+          pill: "2× FAMILY PACK • 169 AED (SAVE 169)",
+          hook: "Why UAE couples grab the 2-Pack instead...",
+          mid: "2× Cordless Irrigators • 8 Nozzles • 2× USB-C Cables",
+          cta: 'Comment "CLEAN" for the 169 AED Deal ↓',
+          bilingual: true,
+          arBar: "Cash on Delivery  |  الدفع عند الاستلام"
+        },
+        day7: {
+          mode: "cod",
+          theme: "obsidian",
+          brand: "BRIGHTIFY",
+          pill: "0 AED UPFRONT • ALL 7 EMIRATES",
+          hook: "Zero card needed. Zero online risk.",
+          mid: "Delivered in 1–2 days across UAE • Pay cash at your door",
+          cta: 'Comment "CLEAN" to Lock Your Pack ↓',
+          bilingual: true,
+          arBar: "Cash on Delivery  |  الدفع عند الاستلام"
+        }
+      };
+
+      const THEMES = {
+        obsidian: {
+          bg: "#0A0A0C",
+          bg2: "#19150C",
+          accent: "#D4AF37",
+          accent2: "#F0D264",
+          text: "#F5F2EB",
+          pillBg: "rgba(10, 10, 12, 0.84)",
+          pillText: "#F0D264",
+          ctaBg: "#D4AF37",
+          ctaText: "#0A0A0C",
+          stroke: "#000000"
+        },
+        minimal: {
+          bg: "#F5F7FA",
+          bg2: "#E2E8F0",
+          accent: "#111827",
+          accent2: "#10B981",
+          text: "#FFFFFF",
+          pillBg: "rgba(255, 255, 255, 0.94)",
+          pillText: "#111827",
+          ctaBg: "#111827",
+          ctaText: "#FFFFFF",
+          stroke: "#0F172A"
+        },
+        midnight: {
+          bg: "#060B18",
+          bg2: "#0F1D3A",
+          accent: "#38BDF8",
+          accent2: "#7DD3FC",
+          text: "#FFFFFF",
+          pillBg: "rgba(6, 11, 24, 0.85)",
+          pillText: "#7DD3FC",
+          ctaBg: "#38BDF8",
+          ctaText: "#060B18",
+          stroke: "#020617"
+        },
+        viral: {
+          bg: "#000000",
+          bg2: "#18181B",
+          accent: "#FACC15",
+          accent2: "#FEF08A",
+          text: "#FACC15",
+          pillBg: "rgba(0, 0, 0, 0.88)",
+          pillText: "#FACC15",
+          ctaBg: "#FACC15",
+          ctaText: "#000000",
+          stroke: "#000000"
+        }
+      };
+
+      // =======================================================================
+      // 2. APP STATE
+      // =======================================================================
+      const state = {
+        mode: "cod",
+        theme: "obsidian",
+        brand: "BRIGHTIFY",
+        pill: "99 AED • FREE UAE DELIVERY",
+        hook: "Brushing still leaves 40% plaque behind...",
+        mid: "1600 Pulses/Min • 3 Modes • 4 Jet Nozzles • USB-C",
+        cta: 'Comment "CLEAN" for UAE COD Link ↓',
+        bilingual: true,
+        arBar: "Cash on Delivery  |  الدفع عند الاستلام",
+        bullets: ["Fast setup in 5 minutes", "Works on mobile + laptop", "Free trial link in bio"],
+        slideDuration: 2.5,
+        transition: "fade",
+        motion: "kenburns",
+        shimmer: true,
+        resolution: 720,
+        showSafeZone: false,
+        mediaType: "demo", // "demo" | "photos" | "video"
+        photos: [],        // { id, name, url, img, focus: 'center'|'top' }
+        video: null,       // { name, url, el, duration, keepAudio }
+        audio: null,       // { name, buffer, duration, volume }
+        isPlaying: false,
+        isExporting: false,
+        currentTime: 0,
+        lastExportBlob: null,
+        lastExportUrl: null,
+        lastExportFilename: "brightify-reel.mp4",
+        detectedMime: null,
+        detectedExt: "webm"
+      };
+
+      // Audio & Recording Globals
+      let audioCtx = null;
+      let analyserNode = null;
+      let freqData = null;
+      let activeAudioSource = null;
+      let activeGainNode = null;
+      let mediaStreamDest = null;
+      const videoSourceCache = new WeakMap();
+
+      let rafId = null;
+      let playStartWall = 0;
+      let playOffsetSec = 0;
+      let activeRecorder = null;
+      let exportCancelled = false;
+      let toastTimer = null;
+
+      // DOM Refs
+      const canvas = document.getElementById("preview-canvas");
+      const ctx = canvas.getContext("2d", { alpha: false });
+      const playBtn = document.getElementById("play-btn");
+      const restartBtn = document.getElementById("restart-btn");
+      const safezoneBtn = document.getElementById("safezone-btn");
+      const scrubber = document.getElementById("scrubber");
+      const timeNowEl = document.getElementById("time-now");
+      const timeTotalEl = document.getElementById("time-total");
+      const recPill = document.getElementById("rec-pill");
+      const formatBadge = document.getElementById("format-badge");
+
+      const daySelect = document.getElementById("day-template-select");
+      const inpBrand = document.getElementById("inp-brand");
+      const inpPill = document.getElementById("inp-pill");
+      const inpHook = document.getElementById("inp-hook");
+      const inpMid = document.getElementById("inp-mid");
+      const inpCta = document.getElementById("inp-cta");
+      const chkBilingual = document.getElementById("chk-bilingual");
+      const inpArBar = document.getElementById("inp-ar-bar");
+      const inpBullets = document.getElementById("inp-bullets");
+      const modeCodExtra = document.getElementById("mode-cod-extra");
+      const modeAffiliateExtra = document.getElementById("mode-affiliate-extra");
+
+      const photoUpload = document.getElementById("photo-upload");
+      const videoUpload = document.getElementById("video-upload");
+      const videoSoundWrap = document.getElementById("video-sound-wrap");
+      const chkVideoAudio = document.getElementById("chk-video-audio");
+      const mediaListEl = document.getElementById("media-list");
+      const mediaCountEl = document.getElementById("media-count");
+
+      const audioUpload = document.getElementById("audio-upload");
+      const audioStatusEl = document.getElementById("audio-status");
+      const audioControlsEl = document.getElementById("audio-controls");
+      const audioVol = document.getElementById("audio-vol");
+      const volValEl = document.getElementById("vol-val");
+      const removeAudioBtn = document.getElementById("remove-audio-btn");
+
+      const slideDur = document.getElementById("slide-dur");
+      const durValEl = document.getElementById("dur-val");
+      const selTransition = document.getElementById("sel-transition");
+      const selMotion = document.getElementById("sel-motion");
+      const chkShimmer = document.getElementById("chk-shimmer");
+
+      const selRes = document.getElementById("sel-res");
+      const exportMeta = document.getElementById("export-meta");
+      const exportBtn = document.getElementById("export-btn");
+      const progressWrap = document.getElementById("progress-wrap");
+      const progressFill = document.getElementById("progress-fill");
+      const progressPct = document.getElementById("progress-pct");
+      const progressStatus = document.getElementById("progress-status");
+      const cancelExportBtn = document.getElementById("cancel-export-btn");
+      const exportReady = document.getElementById("export-ready");
+      const exportFileInfo = document.getElementById("export-file-info");
+      const downloadBtn = document.getElementById("download-btn");
+      const shareBtn = document.getElementById("share-btn");
+
+      const presetNameInp = document.getElementById("preset-name");
+      const savePresetBtn = document.getElementById("save-preset-btn");
+      const presetsListEl = document.getElementById("presets-list");
+      const toastEl = document.getElementById("toast");
+
+      // =======================================================================
+      // 3. HELPERS & MIME DETECTION
+      // =======================================================================
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("is-visible");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastEl.classList.remove("is-visible");
+        }, 2400);
+      }
+
+      function detectBestMime() {
+        if (typeof MediaRecorder === "undefined") {
+          formatBadge.textContent = "Unsupported Browser";
+          return;
+        }
+        const candidates = [
+          { mime: "video/mp4;codecs=avc1.42E01E,mp4a.40.2", ext: "mp4", label: "Exports MP4" },
+          { mime: "video/mp4", ext: "mp4", label: "Exports MP4" },
+          { mime: "video/webm;codecs=vp9,opus", ext: "webm", label: "Exports WebM" },
+          { mime: "video/webm", ext: "webm", label: "Exports WebM" }
+        ];
+        for (let i = 0; i < candidates.length; i++) {
+          try {
+            if (MediaRecorder.isTypeSupported(candidates[i].mime)) {
+              state.detectedMime = candidates[i].mime;
+              state.detectedExt = candidates[i].ext;
+              formatBadge.textContent = candidates[i].label;
+              return;
+            }
+          } catch (e) {}
+        }
+        state.detectedMime = "";
+        state.detectedExt = "webm";
+        formatBadge.textContent = "Exports WebM";
+      }
+
+      function getTotalDuration() {
+        if (state.mediaType === "video" && state.video && state.video.duration > 0.5) {
+          return Math.min(state.video.duration, 60);
+        }
+        const slideCount = state.mediaType === "photos" && state.photos.length > 0 ? state.photos.length : 3;
+        return Math.max(3, Number((slideCount * state.slideDuration).toFixed(2)));
+      }
+
+      function updateDurationUI() {
+        const total = getTotalDuration();
+        timeTotalEl.textContent = total.toFixed(1) + "s";
+        if (state.currentTime > total) state.currentTime = 0;
+        timeNowEl.textContent = state.currentTime.toFixed(1) + "s";
+        scrubber.value = total > 0 ? Math.round((state.currentTime / total) * 1000) : 0;
+      }
+
+      function ensureAudioCtx() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          audioCtx = new AC();
+          analyserNode = audioCtx.createAnalyser();
+          analyserNode.fftSize = 64;
+          freqData = new Uint8Array(analyserNode.frequencyBinCount);
+          mediaStreamDest = audioCtx.createMediaStreamDestination();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume().catch(function () {});
+        }
+        return audioCtx;
+      }
+
+      function stopAudioPlayback() {
+        if (activeAudioSource) {
+          try { activeAudioSource.stop(); } catch (e) {}
+          try { activeAudioSource.disconnect(); } catch (e) {}
+          activeAudioSource = null;
+        }
+        if (activeGainNode) {
+          try { activeGainNode.disconnect(); } catch (e) {}
+          activeGainNode = null;
+        }
+        if (state.video && state.video.el) {
+          try { state.video.el.pause(); } catch (e) {}
+        }
+      }
+
+      function startAudioPlayback(offsetSec, totalDur, forExport) {
+        stopAudioPlayback();
+        const hasMusic = !!(state.audio && state.audio.buffer);
+        const hasVidSound = !!(state.mediaType === "video" && state.video && state.video.el && state.video.keepAudio);
+
+        if (state.mediaType === "video" && state.video && state.video.el) {
+          const v = state.video.el;
+          v.muted = !hasVidSound;
+          try { v.currentTime = Math.min(offsetSec, Math.max(0, (v.duration || 1) - 0.05)); } catch (e) {}
+          if (hasVidSound) {
+            const ac = ensureAudioCtx();
+            if (ac) {
+              let src = videoSourceCache.get(v);
+              if (!src) {
+                src = ac.createMediaElementSource(v);
+                videoSourceCache.set(v, src);
+              }
+              try { src.disconnect(); } catch (e) {}
+              src.connect(analyserNode);
+              analyserNode.connect(mediaStreamDest);
+              if (!forExport) analyserNode.connect(ac.destination);
+            }
+          }
+          v.play().catch(function () {});
+        }
+
+        if (hasMusic) {
+          const ac = ensureAudioCtx();
+          if (!ac) return;
+          const src = ac.createBufferSource();
+          src.buffer = state.audio.buffer;
+          src.loop = true;
+
+          const gain = ac.createGain();
+          const vol = Math.max(0, Math.min(1, state.audio.volume));
+          const now = ac.currentTime;
+          const rem = Math.max(0.2, totalDur - offsetSec);
+
+          gain.gain.setValueAtTime(vol, now);
+          if (rem > 0.6) {
+            gain.gain.setValueAtTime(vol, now + rem - 0.5);
+            gain.gain.linearRampToValueAtTime(0.001, now + rem);
+          }
+
+          src.connect(gain);
+          gain.connect(analyserNode);
+          try { analyserNode.disconnect(); } catch (e) {}
+          analyserNode.connect(mediaStreamDest);
+          if (!forExport) {
+            analyserNode.connect(ac.destination);
+          }
+
+          const safeOffset = offsetSec % Math.max(0.1, state.audio.buffer.duration);
+          src.start(0, safeOffset);
+          activeAudioSource = src;
+          activeGainNode = gain;
+        }
+      }
+
+      // =======================================================================
+      // 4. CANVAS RENDERING ENGINE (ZERO STRETCH + ARABIC RTL + 4 MODES)
+      // =======================================================================
+      function hasArabic(str) {
+        return /[\u0600-\u06FF]/.test(str || "");
+      }
+
+      function roundRectPath(c, x, y, w, h, r) {
+        const rad = Math.min(r, w / 2, h / 2);
+        c.beginPath();
+        c.moveTo(x + rad, y);
+        c.arcTo(x + w, y, x + w, y + h, rad);
+        c.arcTo(x + w, y + h, x, y + h, rad);
+        c.arcTo(x, y + h, x, y, rad);
+        c.arcTo(x, y, x + w, y, rad);
+        c.closePath();
+      }
+
+      function drawCoverMedia(mediaEl, mw, mh, cw, ch, focus, scale, panX, panY) {
+        if (!mw || !mh) return;
+        const baseScale = Math.max(cw / mw, ch / mh) * (scale || 1);
+        const dw = mw * baseScale;
+        const dh = mh * baseScale;
+        const dx = (cw - dw) * 0.5 + (panX || 0);
+        const dy = focus === "top"
+          ? (ch - dh) * 0.16 + (panY || 0)
+          : (ch - dh) * 0.5 + (panY || 0);
+        ctx.drawImage(mediaEl, dx, dy, dw, dh);
+      }
+
+      function drawDemoBackdrop(cw, ch, slideIdx, progress, theme) {
+        const grad = ctx.createLinearGradient(0, 0, cw, ch);
+        if (slideIdx % 3 === 0) {
+          grad.addColorStop(0, theme.bg);
+          grad.addColorStop(0.5, theme.bg2);
+          grad.addColorStop(1, "#050507");
+        } else if (slideIdx % 3 === 1) {
+          grad.addColorStop(0, "#14120B");
+          grad.addColorStop(0.55, "#241E0F");
+          grad.addColorStop(1, theme.bg);
+        } else {
+          grad.addColorStop(0, "#0A0C12");
+          grad.addColorStop(0.5, "#1A1610");
+          grad.addColorStop(1, "#08080A");
+        }
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, cw, ch);
+
+        // Subtle animated luxury glow orb
+        const cx = cw * (0.35 + 0.3 * Math.sin(progress * Math.PI + slideIdx));
+        const cy = ch * 0.44;
+        const rad = cw * 0.58;
+        const orb = ctx.createRadialGradient(cx, cy, 10, cx, cy, rad);
+        orb.addColorStop(0, "rgba(212, 175, 55, 0.24)");
+        orb.addColorStop(1, "rgba(212, 175, 55, 0)");
+        ctx.fillStyle = orb;
+        ctx.fillRect(0, 0, cw, ch);
+
+        // Minimal placeholder badge when no photos uploaded yet
+        ctx.save();
+        ctx.fillStyle = "rgba(255,255,255,0.12)";
+        ctx.font = "600 " + Math.round(cw * 0.032) + "px 'Plus Jakarta Sans', sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("DEMO SLIDE " + (slideIdx + 1) + " · UPLOAD YOUR PHOTOS IN TAB 2", cw / 2, ch * 0.5);
+        ctx.restore();
+      }
+
+      function wrapLines(text, maxWidth, fontSpec) {
+        ctx.font = fontSpec;
+        const rawParas = String(text || "").split("\n");
+        const lines = [];
+        rawParas.forEach(function (para) {
+          const words = para.trim().split(/\s+/).filter(Boolean);
+          if (!words.length) return;
+          let line = words[0];
+          for (let i = 1; i < words.length; i++) {
+            const test = line + " " + words[i];
+            if (ctx.measureText(test).width > maxWidth) {
+              lines.push(line);
+              line = words[i];
+            } else {
+              line = test;
+            }
+          }
+          lines.push(line);
+        });
+        return lines;
+      }
+
+      function drawKineticCaption(text, cx, cy, maxWidth, fontSize, theme, isViral) {
+        if (!text || !text.trim()) return;
+        const isAr = hasArabic(text);
+        const fontFamily = isAr ? "'Cairo', sans-serif" : "'Plus Jakarta Sans', sans-serif";
+        const fontSpec = "800 " + fontSize + "px " + fontFamily;
+        const lines = wrapLines(text, maxWidth, fontSpec);
+        const lineHeight = Math.round(fontSize * 1.24);
+        const totalH = lines.length * lineHeight;
+        const startY = cy - totalH / 2 + lineHeight * 0.78;
+
+        ctx.save();
+        ctx.font = fontSpec;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "alphabetic";
+        ctx.direction = isAr ? "rtl" : "ltr";
+
+        if (!isViral) {
+          // Soft dark backing card for crisp readability over bright photos
+          let widest = 0;
+          lines.forEach(function (ln) {
+            widest = Math.max(widest, ctx.measureText(ln).width);
+          });
+          const padX = Math.round(fontSize * 0.65);
+          const padY = Math.round(fontSize * 0.42);
+          const boxW = Math.min(maxWidth + padX * 2, widest + padX * 2);
+          const boxH = totalH + padY * 1.7;
+          roundRectPath(ctx, cx - boxW / 2, cy - boxH / 2, boxW, boxH, Math.round(fontSize * 0.4));
+          ctx.fillStyle = "rgba(8, 8, 11, 0.72)";
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = "rgba(212, 175, 55, 0.35)";
+          ctx.stroke();
+        }
+
+        lines.forEach(function (ln, idx) {
+          const ly = startY + idx * lineHeight;
+          ctx.lineJoin = "round";
+          ctx.lineWidth = Math.max(4, Math.round(fontSize * 0.16));
+          ctx.strokeStyle = theme.stroke;
+          ctx.strokeText(ln, cx, ly);
+          ctx.fillStyle = isViral ? theme.text : "#FFFFFF";
+          ctx.fillText(ln, cx, ly);
+        });
+        ctx.restore();
+      }
+
+      function drawPill(text, cx, cy, fontSize, bgColor, textColor, borderColor) {
+        if (!text || !text.trim()) return;
+        const isAr = hasArabic(text);
+        const fontSpec = "800 " + fontSize + "px " + (isAr ? "'Cairo', sans-serif" : "'Plus Jakarta Sans', sans-serif");
+        ctx.save();
+        ctx.font = fontSpec;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.direction = isAr ? "rtl" : "ltr";
+        const tw = ctx.measureText(text).width;
+        const padX = Math.round(fontSize * 1.0);
+        const h = Math.round(fontSize * 2.15);
+        const w = Math.min(canvas.width * 0.88, tw + padX * 2);
+        roundRectPath(ctx, cx - w / 2, cy - h / 2, w, h, h / 2);
+        ctx.fillStyle = bgColor;
+        ctx.fill();
+        if (borderColor) {
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = borderColor;
+          ctx.stroke();
+        }
+        ctx.fillStyle = textColor;
+        ctx.fillText(text, cx, cy + 1, w - padX);
+        ctx.restore();
+      }
+
+      function drawWaveform(cw, ch, t, theme) {
+        const barCount = 26;
+        const totalW = cw * 0.76;
+        const startX = (cw - totalW) / 2;
+        const baseY = ch * 0.76;
+        const maxH = ch * 0.065;
+        const step = totalW / barCount;
+        const barW = Math.max(4, step * 0.56);
+
+        let hasLiveData = false;
+        if (analyserNode && freqData && (state.isPlaying || state.isExporting) && state.audio) {
+          analyserNode.getByteFrequencyData(freqData);
+          for (let k = 0; k < freqData.length; k++) {
+            if (freqData[k] > 2) { hasLiveData = true; break; }
+          }
+        }
+
+        ctx.save();
+        for (let i = 0; i < barCount; i++) {
+          let level = 0.2;
+          if (hasLiveData) {
+            const idx = Math.floor((i / barCount) * (freqData.length * 0.75));
+            level = Math.max(0.14, freqData[idx] / 255);
+          } else {
+            level = 0.22 + 0.58 * Math.abs(Math.sin(t * 5.2 + i * 0.45) * Math.cos(t * 2.1 - i * 0.2));
+          }
+          const h = Math.max(8, level * maxH);
+          const x = startX + i * step;
+          roundRectPath(ctx, x, baseY - h / 2, barW, h, barW / 2);
+          ctx.fillStyle = i % 2 === 0 ? theme.accent : theme.accent2;
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawSafeZoneOverlay(cw, ch) {
+        ctx.save();
+        // Top header unsafe zone (14%)
+        ctx.fillStyle = "rgba(239, 68, 68, 0.22)";
+        ctx.fillRect(0, 0, cw, ch * 0.13);
+        // Right social buttons unsafe zone
+        ctx.fillRect(cw * 0.82, ch * 0.45, cw * 0.18, ch * 0.36);
+        // Bottom caption & music unsafe zone (22%)
+        ctx.fillRect(0, ch * 0.80, cw, ch * 0.20);
+
+        ctx.strokeStyle = "rgba(240, 210, 100, 0.8)";
+        ctx.setLineDash([10, 8]);
+        ctx.lineWidth = 2;
+        ctx.strokeRect(cw * 0.05, ch * 0.13, cw * 0.77, ch * 0.67);
+
+        ctx.setLineDash([]);
+        ctx.fillStyle = "#FEF08A";
+        ctx.font = "700 " + Math.round(cw * 0.028) + "px 'Plus Jakarta Sans', sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("SAFE ZONE (NOT EXPORTED)", cw * 0.44, ch * 0.165);
+        ctx.restore();
+      }
+
+      function renderFrame(t) {
+        const cw = canvas.width;
+        const ch = canvas.height;
+        const total = getTotalDuration();
+        const clampedT = Math.max(0, Math.min(total, t));
+        const norm = total > 0 ? clampedT / total : 0;
+        const theme = THEMES[state.theme] || THEMES.obsidian;
+
+        ctx.fillStyle = theme.bg;
+        ctx.fillRect(0, 0, cw, ch);
+
+        // 1. BACKGROUND MEDIA LAYER
+        if (state.mediaType === "video" && state.video && state.video.el && state.video.el.readyState >= 2) {
+          const v = state.video.el;
+          drawCoverMedia(v, v.videoWidth, v.videoHeight, cw, ch, "center", 1, 0, 0);
+        } else {
+          const count = state.mediaType === "photos" && state.photos.length > 0 ? state.photos.length : 3;
+          const dur = state.slideDuration;
+          const slideIdx = Math.min(count - 1, Math.floor(clampedT / dur));
+          const localT = clampedT - slideIdx * dur;
+          const localP = Math.max(0, Math.min(1, localT / dur));
+
+          // Compute Ken Burns / Zoom / Pan transform
+          let scale = 1;
+          let panX = 0;
+          let panY = 0;
+          if (state.motion === "kenburns") {
+            if (slideIdx % 3 === 0) {
+              scale = 1.0 + 0.12 * localP;
+            } else if (slideIdx % 3 === 1) {
+              scale = 1.12 - 0.10 * localP;
+            } else {
+              scale = 1.08;
+              panX = (localP - 0.5) * cw * 0.07;
+            }
+          } else if (state.motion === "zoomin") {
+            scale = 1.0 + 0.12 * localP;
+          } else if (state.motion === "pan") {
+            scale = 1.08;
+            panX = (localP - 0.5) * cw * 0.08 * (slideIdx % 2 === 0 ? 1 : -1);
+          }
+
+          if (state.mediaType === "photos" && state.photos.length > 0) {
+            const p = state.photos[slideIdx];
+            if (state.mode === "digital") {
+              // Mode B: Blurred background + crisp framed mockup card in center
+              ctx.save();
+              ctx.filter = "blur(18px) brightness(0.45)";
+              drawCoverMedia(p.img, p.img.naturalWidth, p.img.naturalHeight, cw, ch, p.focus, 1.15, 0, 0);
+              ctx.restore();
+
+              const cardW = cw * 0.78;
+              const cardH = ch * 0.42;
+              const cardX = (cw - cardW) / 2;
+              const cardY = ch * 0.25;
+              ctx.save();
+              roundRectPath(ctx, cardX, cardY, cardW, cardH, 28);
+              ctx.clip();
+              ctx.translate(cardX, cardY);
+              drawCoverMedia(p.img, p.img.naturalWidth, p.img.naturalHeight, cardW, cardH, p.focus, scale, panX * 0.4, panY);
+              ctx.restore();
+
+              ctx.save();
+              roundRectPath(ctx, cardX, cardY, cardW, cardH, 28);
+              ctx.lineWidth = 4;
+              ctx.strokeStyle = theme.accent;
+              ctx.stroke();
+              ctx.restore();
+            } else {
+              drawCoverMedia(p.img, p.img.naturalWidth, p.img.naturalHeight, cw, ch, p.focus, scale, panX, panY);
+            }
+          } else {
+            drawDemoBackdrop(cw, ch, slideIdx, localP, theme);
+          }
+
+          // Transitions between slides
+          const transDur = 0.28;
+          if (slideIdx > 0 && localT < transDur) {
+            const tp = 1 - localT / transDur;
+            if (state.transition === "fade") {
+              ctx.fillStyle = "rgba(0,0,0," + (tp * 0.65).toFixed(3) + ")";
+              ctx.fillRect(0, 0, cw, ch);
+            } else if (state.transition === "flash") {
+              ctx.fillStyle = "rgba(255,255,255," + (tp * 0.85).toFixed(3) + ")";
+              ctx.fillRect(0, 0, cw, ch);
+            }
+          }
+        }
+
+        // 2. CINEMATIC VIGNETTE FOR READABLE TEXT
+        const topGrad = ctx.createLinearGradient(0, 0, 0, ch * 0.30);
+        topGrad.addColorStop(0, "rgba(0,0,0,0.72)");
+        topGrad.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = topGrad;
+        ctx.fillRect(0, 0, cw, ch * 0.30);
+
+        const botGrad = ctx.createLinearGradient(0, ch * 0.58, 0, ch);
+        botGrad.addColorStop(0, "rgba(0,0,0,0)");
+        botGrad.addColorStop(1, "rgba(0,0,0,0.86)");
+        ctx.fillStyle = botGrad;
+        ctx.fillRect(0, ch * 0.58, cw, ch * 0.42);
+
+        // 3. OPTIONAL GOLD SHIMMER SWEEP
+        if (state.shimmer) {
+          const sweepX = ((clampedT * 0.55) % 1.6 - 0.3) * cw;
+          const sg = ctx.createLinearGradient(sweepX - cw * 0.2, 0, sweepX + cw * 0.2, ch * 0.35);
+          sg.addColorStop(0, "rgba(240, 210, 100, 0)");
+          sg.addColorStop(0.5, "rgba(240, 210, 100, 0.14)");
+          sg.addColorStop(1, "rgba(240, 210, 100, 0)");
+          ctx.fillStyle = sg;
+          ctx.fillRect(0, 0, cw, ch);
+        }
+
+        // 4. MODE-SPECIFIC OVERLAYS
+        if (state.mode === "viral") {
+          // Top Retention Progress Bar
+          const barY = ch * 0.115;
+          const barW = cw * 0.84;
+          const barX = (cw - barW) / 2;
+          roundRectPath(ctx, barX, barY, barW, 10, 5);
+          ctx.fillStyle = "rgba(255,255,255,0.22)";
+          ctx.fill();
+          roundRectPath(ctx, barX, barY, Math.max(10, barW * norm), 10, 5);
+          ctx.fillStyle = theme.accent;
+          ctx.fill();
+        } else {
+          // Brand Wordmark Header (Top Safe Zone)
+          if (state.brand.trim()) {
+            ctx.save();
+            ctx.font = "700 " + Math.round(cw * 0.046) + "px 'Cinzel', Georgia, serif";
+            ctx.fillStyle = theme.accent2;
+            ctx.textAlign = "center";
+            ctx.fillText(state.brand.trim().toUpperCase(), cw / 2, ch * 0.155);
+            ctx.restore();
+          }
+
+          // Top Offer / Badge Pill
+          if (state.pill.trim()) {
+            drawPill(state.pill.trim(), cw / 2, ch * 0.205, Math.round(cw * 0.032), theme.pillBg, theme.pillText, theme.accent);
+          }
+        }
+
+        // Dynamic Timed Story Text (Hook -> Middle -> CTA)
+        let activeText = state.hook;
+        let showCta = false;
+        if (norm < 0.32) {
+          activeText = state.hook;
+        } else if (norm < 0.75) {
+          activeText = state.mid;
+        } else {
+          activeText = state.mid;
+          showCta = true;
+        }
+
+        if (state.mode === "affiliate") {
+          // Lower-third card with bullets
+          const boxW = cw * 0.84;
+          const boxX = (cw - boxW) / 2;
+          const boxY = ch * 0.56;
+          const boxH = ch * 0.19;
+          ctx.save();
+          roundRectPath(ctx, boxX, boxY, boxW, boxH, 22);
+          ctx.fillStyle = "rgba(10, 10, 14, 0.82)";
+          ctx.fill();
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = theme.accent;
+          ctx.stroke();
+
+          ctx.fillStyle = theme.accent2;
+          ctx.font = "800 " + Math.round(cw * 0.038) + "px 'Plus Jakarta Sans', sans-serif";
+          ctx.textAlign = "left";
+          ctx.fillText(norm < 0.35 ? state.hook.slice(0, 34) : "WHY IT STANDS OUT:", boxX + 26, boxY + 46);
+
+          ctx.fillStyle = "#FFFFFF";
+          ctx.font = "600 " + Math.round(cw * 0.033) + "px 'Plus Jakarta Sans', sans-serif";
+          state.bullets.slice(0, 3).forEach(function (b, idx) {
+            ctx.fillText("✓  " + b, boxX + 26, boxY + 92 + idx * Math.round(cw * 0.056), boxW - 52);
+          });
+          ctx.restore();
+        } else if (state.mode === "digital") {
+          drawKineticCaption(activeText, cw / 2, ch * 0.70, cw * 0.82, Math.round(cw * 0.048), theme, false);
+          drawWaveform(cw, ch, clampedT, theme);
+        } else if (state.mode === "viral") {
+          drawKineticCaption(activeText, cw / 2, ch * 0.62, cw * 0.84, Math.round(cw * 0.064), theme, true);
+        } else {
+          // Mode A: UAE COD Store
+          drawKineticCaption(activeText, cw / 2, ch * 0.64, cw * 0.82, Math.round(cw * 0.054), theme, false);
+        }
+
+        // CTA Pill (Always emphasized in final 25%, subtle earlier in COD mode)
+        if (state.cta.trim() && (showCta || state.mode === "cod" || state.mode === "affiliate")) {
+          const ctaY = state.mode === "cod" && state.bilingual ? ch * 0.745 : ch * 0.785;
+          const pulse = showCta ? 1 + 0.03 * Math.sin(clampedT * 12) : 1;
+          ctx.save();
+          ctx.translate(cw / 2, ctaY);
+          ctx.scale(pulse, pulse);
+          drawPill(state.cta.trim(), 0, 0, Math.round(cw * 0.034), theme.ctaBg, theme.ctaText, null);
+          ctx.restore();
+        }
+
+        // Bilingual COD Bottom Bar (Mode A)
+        if (state.mode === "cod" && state.bilingual && state.arBar.trim()) {
+          drawPill(state.arBar.trim(), cw / 2, ch * 0.815, Math.round(cw * 0.030), "rgba(10, 10, 12, 0.88)", "#FFFFFF", "rgba(212,175,55,0.5)");
+        }
+
+        // 5. SAFE-ZONE GUIDE (PREVIEW ONLY — NEVER IN EXPORTED VIDEO)
+        if (state.showSafeZone && !state.isExporting) {
+          drawSafeZoneOverlay(cw, ch);
+        }
+      }
+
+      // =======================================================================
+      // 5. PLAYBACK LOOP
+      // =======================================================================
+      function tickPreview() {
+        if (!state.isPlaying) return;
+        const total = getTotalDuration();
+        const elapsed = (performance.now() - playStartWall) / 1000;
+        let nextT = playOffsetSec + elapsed;
+        if (nextT >= total) {
+          nextT = 0;
+          playOffsetSec = 0;
+          playStartWall = performance.now();
+          startAudioPlayback(0, total, false);
+        }
+        state.currentTime = nextT;
+        renderFrame(nextT);
+        timeNowEl.textContent = nextT.toFixed(1) + "s";
+        scrubber.value = total > 0 ? Math.round((nextT / total) * 1000) : 0;
+        rafId = requestAnimationFrame(tickPreview);
+      }
+
+      function startPlay() {
+        if (state.isExporting) return;
+        const total = getTotalDuration();
+        if (state.currentTime >= total - 0.05) state.currentTime = 0;
+        state.isPlaying = true;
+        playBtn.textContent = "⏸ Pause";
+        playOffsetSec = state.currentTime;
+        playStartWall = performance.now();
+        startAudioPlayback(state.currentTime, total, false);
+        rafId = requestAnimationFrame(tickPreview);
+      }
+
+      function stopPlay() {
+        state.isPlaying = false;
+        playBtn.textContent = "▶ Play";
+        if (rafId) cancelAnimationFrame(rafId);
+        stopAudioPlayback();
+      }
+
+      playBtn.addEventListener("click", function () {
+        if (state.isPlaying) stopPlay();
+        else startPlay();
+      });
+
+      restartBtn.addEventListener("click", function () {
+        stopPlay();
+        state.currentTime = 0;
+        updateDurationUI();
+        renderFrame(0);
+      });
+
+      safezoneBtn.addEventListener("click", function () {
+        state.showSafeZone = !state.showSafeZone;
+        safezoneBtn.classList.toggle("is-on", state.showSafeZone);
+        renderFrame(state.currentTime);
+      });
+
+      scrubber.addEventListener("input", function () {
+        stopPlay();
+        const total = getTotalDuration();
+        state.currentTime = (Number(scrubber.value) / 1000) * total;
+        timeNowEl.textContent = state.currentTime.toFixed(1) + "s";
+        if (state.mediaType === "video" && state.video && state.video.el) {
+          try { state.video.el.currentTime = state.currentTime; } catch (e) {}
+        }
+        renderFrame(state.currentTime);
+      });
+
+      // =======================================================================
+      // 6. REAL-TIME 30FPS ANDROID-SAFE EXPORT ENGINE
+      // =======================================================================
+      function runExport() {
+        if (state.isExporting) return;
+        if (typeof MediaRecorder === "undefined" || !canvas.captureStream) {
+          showToast("Use Chrome on Android/Desktop to export video.");
+          return;
+        }
+
+        stopPlay();
+        state.isExporting = true;
+        exportCancelled = false;
+        exportBtn.disabled = true;
+        exportReady.classList.remove("is-visible");
+        progressWrap.classList.add("is-visible");
+        recPill.classList.add("is-active");
+        progressFill.style.width = "0%";
+        progressPct.textContent = "0%";
+
+        // Apply selected resolution
+        const resW = Number(state.resolution) === 1080 ? 1080 : 720;
+        const resH = resW === 1080 ? 1920 : 1280;
+        canvas.width = resW;
+        canvas.height = resH;
+
+        const total = getTotalDuration();
+        const canvasStream = canvas.captureStream(30);
+        const tracks = [].concat(canvasStream.getVideoTracks());
+
+        const needsAudio = !!(state.audio && state.audio.buffer) ||
+          !!(state.mediaType === "video" && state.video && state.video.keepAudio);
+
+        if (needsAudio) {
+          const ac = ensureAudioCtx();
+          if (ac && mediaStreamDest) {
+            startAudioPlayback(0, total, true);
+            const aTracks = mediaStreamDest.stream.getAudioTracks();
+            if (aTracks.length > 0) tracks.push(aTracks[0]);
+          }
+        } else if (state.mediaType === "video" && state.video && state.video.el) {
+          state.video.el.muted = true;
+          try { state.video.el.currentTime = 0; } catch (e) {}
+          state.video.el.play().catch(function () {});
+        }
+
+        const combinedStream = new MediaStream(tracks);
+        const options = { videoBitsPerSecond: resW === 1080 ? 6000000 : 3800000 };
+        if (state.detectedMime) options.mimeType = state.detectedMime;
+
+        let recorder;
+        try {
+          recorder = new MediaRecorder(combinedStream, options);
+        } catch (err) {
+          recorder = new MediaRecorder(combinedStream);
+        }
+        activeRecorder = recorder;
+
+        const chunks = [];
+        recorder.ondataavailable = function (e) {
+          if (e.data && e.data.size > 0) chunks.push(e.data);
+        };
+
+        recorder.onstop = function () {
+          stopAudioPlayback();
+          state.isExporting = false;
+          exportBtn.disabled = false;
+          recPill.classList.remove("is-active");
+          progressWrap.classList.remove("is-visible");
+          activeRecorder = null;
+
+          if (exportCancelled || chunks.length === 0) {
+            renderFrame(0);
+            showToast("Export cancelled.");
+            return;
+          }
+
+          const mimeUsed = recorder.mimeType || state.detectedMime || "video/webm";
+          const ext = mimeUsed.indexOf("mp4") !== -1 ? "mp4" : "webm";
+          const blob = new Blob(chunks, { type: mimeUsed });
+
+          // Clear previous object URL to avoid Android RAM leaks
+          if (state.lastExportUrl) {
+            try { URL.revokeObjectURL(state.lastExportUrl); } catch (e) {}
+          }
+          state.lastExportBlob = blob;
+          state.lastExportUrl = URL.createObjectURL(blob);
+          state.lastExportFilename = "brightify-reel-" + Date.now().toString().slice(-5) + "." + ext;
+
+          const mb = (blob.size / (1024 * 1024)).toFixed(2);
+          exportFileInfo.textContent = state.lastExportFilename + " · " + mb + " MB · " + resW + "×" + resH;
+          exportReady.classList.add("is-visible");
+          renderFrame(0);
+          showToast("Video exported (" + mb + " MB)!");
+        };
+
+        renderFrame(0);
+        recorder.start(200);
+        const startWall = performance.now();
+
+        function exportLoop() {
+          if (!state.isExporting || exportCancelled) return;
+          const elapsed = (performance.now() - startWall) / 1000;
+          const pct = Math.min(100, Math.round((elapsed / total) * 100));
+          progressFill.style.width = pct + "%";
+          progressPct.textContent = pct + "%";
+          progressStatus.textContent = "Rendering " + elapsed.toFixed(1) + "s / " + total.toFixed(1) + "s";
+
+          if (elapsed >= total) {
+            renderFrame(total);
+            if (recorder.state !== "inactive") recorder.stop();
+            return;
+          }
+          renderFrame(elapsed);
+          requestAnimationFrame(exportLoop);
+        }
+        requestAnimationFrame(exportLoop);
+      }
+
+      exportBtn.addEventListener("click", runExport);
+
+      cancelExportBtn.addEventListener("click", function () {
+        exportCancelled = true;
+        if (activeRecorder && activeRecorder.state !== "inactive") {
+          activeRecorder.stop();
+        }
+      });
+
+      downloadBtn.addEventListener("click", function () {
+        if (!state.lastExportUrl) return;
+        const a = document.createElement("a");
+        a.href = state.lastExportUrl;
+        a.download = state.lastExportFilename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        showToast("Downloading " + state.lastExportFilename);
+      });
+
+      shareBtn.addEventListener("click", function () {
+        if (!state.lastExportBlob) return;
+        const file = new File([state.lastExportBlob], state.lastExportFilename, { type: state.lastExportBlob.type });
+        if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+          navigator.share({
+            files: [file],
+            title: "Brightify 9:16 Reel"
+          }).catch(function () {});
+        } else {
+          showToast("Direct share unsupported here — tap Download above.");
+        }
+      });
+
+      // =======================================================================
+      // 7. MEDIA & AUDIO UPLOAD HANDLERS (MEMORY SAFE)
+      // =======================================================================
+      function renderMediaList() {
+        mediaListEl.innerHTML = "";
+
+        if (state.mediaType === "video" && state.video) {
+          mediaCountEl.textContent = "1 Video (" + state.video.duration.toFixed(1) + "s)";
+          videoSoundWrap.style.display = "block";
+          const row = document.createElement("div");
+          row.className = "media-item";
+          row.innerHTML =
+            '<div class="media-thumb" style="display:flex;align-items:center;justify-content:center;color:#F0D264;font-weight:800;font-size:11px;">MP4</div>' +
+            '<div class="media-meta">' +
+              '<div class="media-name">' + state.video.name + '</div>' +
+              '<div class="media-actions"><button type="button" class="mini-chip is-danger" id="rm-video-btn">Remove Video</button></div>' +
+            '</div>';
+          mediaListEl.appendChild(row);
+          document.getElementById("rm-video-btn").addEventListener("click", function () {
+            stopPlay();
+            if (state.video && state.video.url) URL.revokeObjectURL(state.video.url);
+            state.video = null;
+            state.mediaType = state.photos.length > 0 ? "photos" : "demo";
+            videoSoundWrap.style.display = "none";
+            renderMediaList();
+            updateDurationUI();
+            renderFrame(0);
+          });
+          return;
+        }
+
+        videoSoundWrap.style.display = "none";
+        if (state.photos.length === 0) {
+          mediaCountEl.textContent = "Demo Active (0 files)";
+          mediaListEl.innerHTML = '<div style="font-size:12px;color:var(--muted);text-align:center;padding:8px 0;">Upload 1–6 product photos or 1 video clip to replace demo slides.</div>';
+          return;
+        }
+
+        mediaCountEl.textContent = state.photos.length + " / 6 Photos";
+        state.photos.forEach(function (item, idx) {
+          const row = document.createElement("div");
+          row.className = "media-item";
+
+          const img = document.createElement("img");
+          img.className = "media-thumb";
+          img.src = item.url;
+          img.alt = item.name;
+
+          const meta = document.createElement("div");
+          meta.className = "media-meta";
+
+          const nm = document.createElement("div");
+          nm.className = "media-name";
+          nm.textContent = (idx + 1) + ". " + item.name;
+
+          const acts = document.createElement("div");
+          acts.className = "media-actions";
+
+          const focusBtn = document.createElement("button");
+          focusBtn.type = "button";
+          focusBtn.className = "mini-chip" + (item.focus === "top" ? " is-gold" : "");
+          focusBtn.textContent = item.focus === "top" ? "Face Safe ✓" : "Center Crop";
+          focusBtn.addEventListener("click", function () {
+            item.focus = item.focus === "top" ? "center" : "top";
+            renderMediaList();
+            renderFrame(state.currentTime);
+          });
+
+          const upBtn = document.createElement("button");
+          upBtn.type = "button";
+          upBtn.className = "mini-chip";
+          upBtn.textContent = "◀";
+          upBtn.disabled = idx === 0;
+          upBtn.addEventListener("click", function () {
+            if (idx > 0) {
+              const tmp = state.photos[idx - 1];
+              state.photos[idx - 1] = state.photos[idx];
+              state.photos[idx] = tmp;
+              renderMediaList();
+              renderFrame(state.currentTime);
+            }
+          });
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "mini-chip is-danger";
+          delBtn.textContent = "×";
+          delBtn.addEventListener("click", function () {
+            URL.revokeObjectURL(item.url);
+            state.photos.splice(idx, 1);
+            if (state.photos.length === 0) state.mediaType = "demo";
+            renderMediaList();
+            updateDurationUI();
+            renderFrame(0);
+          });
+
+          acts.appendChild(focusBtn);
+          acts.appendChild(upBtn);
+          acts.appendChild(delBtn);
+          meta.appendChild(nm);
+          meta.appendChild(acts);
+          row.appendChild(img);
+          row.appendChild(meta);
+          mediaListEl.appendChild(row);
+        });
+      }
+
+      photoUpload.addEventListener("change", function (e) {
+        const files = Array.prototype.slice.call(e.target.files || []);
+        if (!files.length) return;
+        stopPlay();
+
+        if (state.video) {
+          URL.revokeObjectURL(state.video.url);
+          state.video = null;
+        }
+        state.mediaType = "photos";
+
+        const slotsLeft = Math.max(0, 6 - state.photos.length);
+        const toLoad = files.slice(0, slotsLeft);
+        if (toLoad.length === 0) {
+          showToast("Max 6 photos allowed. Remove one first.");
+          photoUpload.value = "";
+          return;
+        }
+
+        let loaded = 0;
+        toLoad.forEach(function (file) {
+          const url = URL.createObjectURL(file);
+          const img = new Image();
+          img.onload = function () {
+            state.photos.push({
+              id: Date.now() + Math.random(),
+              name: file.name,
+              url: url,
+              img: img,
+              focus: "center"
+            });
+            loaded++;
+            if (loaded === toLoad.length) {
+              renderMediaList();
+              updateDurationUI();
+              renderFrame(0);
+              showToast(toLoad.length + " photo(s) added!");
+            }
+          };
+          img.onerror = function () {
+            URL.revokeObjectURL(url);
+          };
+          img.src = url;
+        });
+        photoUpload.value = "";
+      });
+
+      videoUpload.addEventListener("change", function (e) {
+        const file = (e.target.files || [])[0];
+        if (!file) return;
+        stopPlay();
+        if (state.video && state.video.url) URL.revokeObjectURL(state.video.url);
+
+        const url = URL.createObjectURL(file);
+        const v = document.createElement("video");
+        v.src = url;
+        v.playsInline = true;
+        v.muted = true;
+        v.preload = "auto";
+        v.onloadedmetadata = function () {
+          state.video = {
+            name: file.name,
+            url: url,
+            el: v,
+            duration: v.duration || 8,
+            keepAudio: chkVideoAudio.checked
+          };
+          state.mediaType = "video";
+          renderMediaList();
+          updateDurationUI();
+          v.currentTime = 0.05;
+          v.onseeked = function () {
+            renderFrame(0);
+            v.onseeked = null;
+          };
+          showToast("Video clip loaded (" + state.video.duration.toFixed(1) + "s)");
+        };
+        videoUpload.value = "";
+      });
+
+      chkVideoAudio.addEventListener("change", function () {
+        if (state.video) state.video.keepAudio = chkVideoAudio.checked;
+      });
+
+      audioUpload.addEventListener("change", function (e) {
+        const file = (e.target.files || [])[0];
+        if (!file) return;
+        const ac = ensureAudioCtx();
+        if (!ac) {
+          showToast("AudioContext not supported in this browser.");
+          return;
+        }
+        audioStatusEl.textContent = "Decoding...";
+        file.arrayBuffer().then(function (buf) {
+          return ac.decodeAudioData(buf);
+        }).then(function (decoded) {
+          state.audio = {
+            name: file.name,
+            buffer: decoded,
+            duration: decoded.duration,
+            volume: Number(audioVol.value) / 100
+          };
+          audioStatusEl.textContent = file.name.slice(0, 18) + " (" + decoded.duration.toFixed(1) + "s)";
+          audioControlsEl.style.display = "block";
+          showToast("Audio track ready!");
+        }).catch(function () {
+          audioStatusEl.textContent = "Decode error";
+          showToast("Could not read this audio file. Try MP3 or WAV.");
+        });
+        audioUpload.value = "";
+      });
+
+      audioVol.addEventListener("input", function () {
+        volValEl.textContent = audioVol.value + "%";
+        if (state.audio) state.audio.volume = Number(audioVol.value) / 100;
+      });
+
+      removeAudioBtn.addEventListener("click", function () {
+        stopAudioPlayback();
+        state.audio = null;
+        audioStatusEl.textContent = "None";
+        audioControlsEl.style.display = "none";
+        showToast("Audio removed.");
+      });
+
+      // =======================================================================
+      // 8. UI BINDINGS, MODES & LOCALSTORAGE PRESETS
+      // =======================================================================
+      function syncInputsFromState() {
+        inpBrand.value = state.brand;
+        inpPill.value = state.pill;
+        inpHook.value = state.hook;
+        inpMid.value = state.mid;
+        inpCta.value = state.cta;
+        chkBilingual.checked = state.bilingual;
+        inpArBar.value = state.arBar;
+        inpBullets.value = state.bullets.join("\n");
+        slideDur.value = state.slideDuration;
+        durValEl.textContent = Number(state.slideDuration).toFixed(1) + "s";
+        selTransition.value = state.transition;
+        selMotion.value = state.motion;
+        chkShimmer.checked = state.shimmer;
+
+        document.querySelectorAll("[data-mode]").forEach(function (b) {
+          b.classList.toggle("is-active", b.getAttribute("data-mode") === state.mode);
+        });
+        document.querySelectorAll("[data-theme]").forEach(function (b) {
+          b.classList.toggle("is-active", b.getAttribute("data-theme") === state.theme);
+        });
+        modeCodExtra.style.display = state.mode === "cod" ? "block" : "none";
+        modeAffiliateExtra.style.display = state.mode === "affiliate" ? "block" : "none";
+        updateDurationUI();
+        renderFrame(state.currentTime);
+      }
+
+      // Tabs
+      document.querySelectorAll("[data-tab]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const target = btn.getAttribute("data-tab");
+          document.querySelectorAll("[data-tab]").forEach(function (b) { b.classList.remove("is-active"); });
+          document.querySelectorAll(".tab-panel").forEach(function (p) { p.classList.remove("is-active"); });
+          btn.classList.add("is-active");
+          document.getElementById(target).classList.add("is-active");
+        });
+      });
+
+      // Modes
+      document.querySelectorAll("[data-mode]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const m = btn.getAttribute("data-mode");
+          state.mode = m;
+          if (m === "digital") {
+            state.pill = "FREE 2027 DOWNLOAD • GUMROAD";
+            state.hook = "Stop starting 2027 without a system...";
+            state.mid = "Free 3-Page Reset Guide + 5-Min Audio Briefing";
+            state.cta = 'Comment "2027" for Instant Free Link ↓';
+          } else if (m === "viral") {
+            state.theme = "viral";
+            state.slideDuration = 1.8;
+            state.transition = "cut";
+            state.hook = "Nobody talks about this 1 hidden habit...";
+            state.mid = "Watch what happens in just 7 days";
+            state.cta = "Follow for Part 2 →";
+          } else if (m === "affiliate") {
+            state.pill = "TOP PICK 2027";
+            state.hook = "Best AI Tool to Save 10 Hours/Week";
+            state.cta = 'Comment "TOOL" for Free Access ↓';
+          }
+          syncInputsFromState();
+          showToast("Switched to " + m.toUpperCase() + " mode");
+        });
+      });
+
+      // 7-Day Template Dropdown
+      daySelect.addEventListener("change", function () {
+        const key = daySelect.value;
+        const tpl = DAY_TEMPLATES[key];
+        if (!tpl) return;
+        Object.assign(state, tpl);
+        syncInputsFromState();
+        showToast("Loaded " + key.toUpperCase() + " UAE script!");
+      });
+
+      // Text & Style Input Listeners
+      inpBrand.addEventListener("input", function () { state.brand = inpBrand.value; renderFrame(state.currentTime); });
+      inpPill.addEventListener("input", function () { state.pill = inpPill.value; renderFrame(state.currentTime); });
+      inpHook.addEventListener("input", function () { state.hook = inpHook.value; renderFrame(state.currentTime); });
+      inpMid.addEventListener("input", function () { state.mid = inpMid.value; renderFrame(state.currentTime); });
+      inpCta.addEventListener("input", function () { state.cta = inpCta.value; renderFrame(state.currentTime); });
+      chkBilingual.addEventListener("change", function () { state.bilingual = chkBilingual.checked; renderFrame(state.currentTime); });
+      inpArBar.addEventListener("input", function () { state.arBar = inpArBar.value; renderFrame(state.currentTime); });
+      inpBullets.addEventListener("input", function () {
+        state.bullets = inpBullets.value.split("\n").map(function (s) { return s.trim(); }).filter(Boolean);
+        renderFrame(state.currentTime);
+      });
+
+      document.querySelectorAll("[data-theme]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.theme = btn.getAttribute("data-theme");
+          syncInputsFromState();
+        });
+      });
+
+      slideDur.addEventListener("input", function () {
+        state.slideDuration = Number(slideDur.value);
+        durValEl.textContent = state.slideDuration.toFixed(1) + "s";
+        updateDurationUI();
+        renderFrame(state.currentTime);
+      });
+
+      selTransition.addEventListener("change", function () { state.transition = selTransition.value; });
+      selMotion.addEventListener("change", function () { state.motion = selMotion.value; renderFrame(state.currentTime); });
+      chkShimmer.addEventListener("change", function () { state.shimmer = chkShimmer.checked; renderFrame(state.currentTime); });
+
+      selRes.addEventListener("change", function () {
+        state.resolution = Number(selRes.value);
+        exportMeta.textContent = (state.resolution === 1080 ? "1080×1920" : "720×1280") + " · 30fps";
+      });
+
+      // LocalStorage Presets
+      const PRESET_KEY = "brightify_reel_presets_v1";
+
+      function getPresets() {
+        try { return JSON.parse(localStorage.getItem(PRESET_KEY) || "[]"); } catch (e) { return []; }
+      }
+
+      function renderPresets() {
+        const list = getPresets();
+        presetsListEl.innerHTML = "";
+        if (!list.length) {
+          presetsListEl.innerHTML = '<div style="font-size:12px;color:var(--muted);margin-top:8px;">No saved presets yet. Save your custom scripts above.</div>';
+          return;
+        }
+        list.forEach(function (p, idx) {
+          const row = document.createElement("div");
+          row.className = "preset-item";
+          row.innerHTML =
+            '<div style="min-width:0;">' +
+              '<div style="font-size:12.5px;font-weight:700;">' + p.name + '</div>' +
+              '<div style="font-size:10.5px;color:var(--muted);">Mode: ' + p.data.mode.toUpperCase() + ' · Theme: ' + p.data.theme + '</div>' +
+            '</div>' +
+            '<div style="display:flex;gap:6px;flex-shrink:0;">' +
+              '<button type="button" class="mini-chip is-gold" data-load="' + idx + '">Load</button>' +
+              '<button type="button" class="mini-chip is-danger" data-del="' + idx + '">×</button>' +
+            '</div>';
+          presetsListEl.appendChild(row);
+        });
+
+        presetsListEl.querySelectorAll("[data-load]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            const p = getPresets()[Number(b.getAttribute("data-load"))];
+            if (!p) return;
+            Object.assign(state, p.data);
+            syncInputsFromState();
+            showToast("Loaded preset: " + p.name);
+          });
+        });
+
+        presetsListEl.querySelectorAll("[data-del]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            const arr = getPresets();
+            arr.splice(Number(b.getAttribute("data-del")), 1);
+            localStorage.setItem(PRESET_KEY, JSON.stringify(arr));
+            renderPresets();
+            showToast("Preset deleted.");
+          });
+        });
+      }
+
+      savePresetBtn.addEventListener("click", function () {
+        const nm = presetNameInp.value.trim();
+        if (!nm) {
+          showToast("Enter a preset name first.");
+          return;
+        }
+        const arr = getPresets();
+        arr.unshift({
+          name: nm.replace(/[<>&"]/g, ""),
+          data: {
+            mode: state.mode,
+            theme: state.theme,
+            brand: state.brand,
+            pill: state.pill,
+            hook: state.hook,
+            mid: state.mid,
+            cta: state.cta,
+            bilingual: state.bilingual,
+            arBar: state.arBar,
+            bullets: state.bullets.slice(),
+            slideDuration: state.slideDuration,
+            transition: state.transition,
+            motion: state.motion,
+            shimmer: state.shimmer
+          }
+        });
+        localStorage.setItem(PRESET_KEY, JSON.stringify(arr.slice(0, 15)));
+        presetNameInp.value = "";
+        renderPresets();
+        showToast("Preset saved!");
+      });
+
+      // Init App
+      detectBestMime();
+      renderMediaList();
+      renderPresets();
+      syncInputsFromState();
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(function () { renderFrame(state.currentTime); });
+      }
+    })();
+  </script>
+</body>
+</html>
